@@ -1,27 +1,40 @@
-# MithilaAmba: real-estate marketplace on Cloudflare Workers
+# Avasa Estates — PHP 8 + AJAX + MySQL/SQLite Real Estate Marketplace
 
-Builders and brokers register, publish listings with photos and receive site-visit requests.
+A production-ready, deployable real estate platform where **Builders & Brokers** register, authenticate, upload real property images, manage listings, share digital catalog URLs, and track buyer site visits—all powered by **PHP 8 PDO + RESTful AJAX (`fetch`)**.
 
-## Change the website name
-Edit `APP_NAME` (and `APP_TAGLINE`) in [`wrangler.jsonc`](wrangler.jsonc) and commit. Cloudflare redeploys automatically.
-Set it in this file, not only in the Cloudflare dashboard: each deploy overwrites dashboard variables.
+## Quick Start (Upload & Go — Zero Config)
 
-## Publish (first time)
-1. Cloudflare dashboard → Workers & Pages → Create → Import a repository → `MithilaAmba`.
-2. Project name: `mithilaamba` (must match `name` in `wrangler.jsonc`).
-3. Deploy command: `npx wrangler deploy` (default). No build command.
+1. Upload all files in this folder to your web server's `public_html/` (cPanel, Hostinger, GoDaddy, AWS, DigitalOcean, or XAMPP/Laragon).
+2. Ensure PHP **8.1+** is enabled with the `pdo_sqlite` (or `pdo_mysql`) and `fileinfo` extensions.
+3. Make sure the `storage/` and `uploads/` folders are writable (`chmod 755` or `775`).
+4. Visit your domain! On the first page load, Avasa automatically creates `storage/avasa.sqlite` and seeds initial verified listings and demo partner accounts.
 
-The D1 database is created on the first deploy and its tables on the first visit.
+### Local Test Command
+```bash
+php -S localhost:8000
+```
+Then open `http://localhost:8000` in your browser.
 
-## Before real launch
-Set `SHOW_SAMPLE_DATA` to `"false"` to hide the demo listings. Sample accounts cannot sign in.
+## Switching to MySQL (Recommended for High-Traffic Production)
 
-## Layout
-- `src/worker.js`: API, sessions, database
-- `src/index.html`: page template
-- `public/assets/`: CSS, JS, images
-- `php-original/`: the original PHP version (not deployed)
+1. Open **phpMyAdmin** (or MySQL CLI) and import `database/schema.sql`.
+2. Open `config/config.php` and change:
+   ```php
+   define('DB_DRIVER', 'mysql');
+   define('MYSQL_HOST', '127.0.0.1');
+   define('MYSQL_DATABASE', 'avasa_estates');
+   define('MYSQL_USERNAME', 'your_db_user');
+   define('MYSQL_PASSWORD', 'your_db_password');
+   ```
 
-Local run: `npm install && npm run dev`
+## Demo Partner Accounts (SQLite Auto-Seed)
+- **Builder Login:** `builder@avasaestates.in` / `Demo@1234`
+- **Broker Login:** `broker@avasaestates.in` / `Demo@1234`
+- Or click **Create Partner Account** inside **Builder & Broker Studio** to register a new agency.
 
-Uploaded photos are stored in D1 (resized in the browser, max 1.5 MB each).
+## Security Features Included
+- **PDO Prepared Statements** everywhere (SQL injection protection)
+- **CSRF Token Validation** (`X-CSRF-Token` header on all state-changing AJAX calls)
+- **Secure Password Hashing** (`password_hash` / `password_verify`) and HTTPOnly sessions
+- **Strict File Upload Validation** (MIME-type inspection via `finfo`, 5 MB limit, PHP execution blocked inside `uploads/.htaccess`)
+- **Direct Directory Protection** via `.htaccess` for `config/`, `storage/`, and `database/`
